@@ -1,6 +1,6 @@
 # Tasks: Balap Karung
 
-**Sekarang: sudah dirilis 31 Desember 2026** di https://karyaria-eight.vercel.app/main/balap-karung. Yang belum terbukti ada di tahap 7.
+**Sekarang: versi 1 sudah dirilis** di https://karyaria-eight.vercel.app/main/balap-karung. **Versi 2 (Estafet 17-an) dirilis 31 Desember 2026**: https://karyaria-eight.vercel.app/main/estafet-17an. Yang tersisa di tahap 12: bunyi baru belum kamu konfirmasi, dan kelancaran di HP belum diukur.
 
 Tugas dicentang hanya bila sudah terbukti. Tiap tahap ditutup dengan penjelasan singkat apa yang dibuat dan kenapa.
 
@@ -36,6 +36,8 @@ Tugas dicentang hanya bila sudah terbukti. Tiap tahap ditutup dengan penjelasan 
 - [x] Mode gerak dikurangi
 - [x] Rumput dan kerikil di sekitar lintasan (procedural instancing, ditambahkan sesudah rilis)
 - [x] Tekstur PBR buatan kode pada tanah, rumput, karung, dan bambu (sesudah rilis)
+- [x] Pelari berbentuk manusia bersendi: bahu, lengan bersiku, jongkok saat mendarat (sesudah rilis)
+- [x] Penonton berbadan manusia yang menghadap pelari, dan wajah pada semua karakter (sesudah rilis)
 - [x] Ambil tangkapan layar laptop dan HP, lalu kritik hasilnya
 
 ## Tahap 6. Sambungkan ke Karyaria
@@ -56,3 +58,42 @@ Tugas dicentang hanya bila sudah terbukti. Tiap tahap ditutup dengan penjelasan 
 - [x] Pasang versi rilis ke Karyaria (isi `tanggalRilis` di `frontend/katalog/game.json`, ubah `SUDAH_RILIS` di `frontend/alat/pasang.ts` jadi `true`)
 - [x] Hapus alamat coba `frontend/public/coba/balap-karung/` di Karyaria
 - [x] Commit dan push Karyaria, lalu mainkan di https://karyaria-eight.vercel.app
+
+---
+
+# Versi 2: Estafet 17-an
+
+Selama tahap 9 sampai 13, `npm run pasang` tidak dijalankan, supaya versi yang tayang tidak tersentuh.
+
+## Tahap 9. Aturan tanpa gambar
+- [x] Urutan bagian dan oper (karung 25 m, sepeda 80 m, kerupuk), waktu total dan per bagian
+- [x] Sepeda: kayuh, pindah posisi, lubang, genangan, deret rintangan yang selalu punya celah
+- [x] Kerupuk: ayunan, Pas, Lumayan, Meleset
+- [x] Tiga regu lawan dengan gaya tiap bagian
+- [x] Uji otomatis untuk tiap aturan
+
+## Tahap 10. Coba rasanya (bentuk sederhana)
+- [x] Sepeda bisa dimainkan di HP: **kamu mencoba**, lalu angkanya disetel (31 Desember 2026: sudah enak, angka tidak diubah)
+- [x] Kerupuk bisa dimainkan di HP: **kamu mencoba**, lalu angkanya disetel (31 Desember 2026: sudah enak, angka tidak diubah)
+
+## Tahap 11. Tampilan
+- [x] Sepeda, pengayuh berkaki, lubang, dan genangan
+- [x] Gawang kerupuk, kerupuk yang tergigit, tangan di belakang
+- [x] Kamera tiap bagian dan peralihan oper
+- [x] Papan atas, petunjuk tiap bagian, hasil dengan waktu per bagian
+- [x] Mode gerak dikurangi
+- [ ] Bunyi baru (kayuhan, bel, cipratan, kriuk): sudah dipasang, belum didengar
+- [x] Tangkapan layar laptop dan HP, lalu kritik hasilnya (ukuran tiruan 1280×720, 915×412, 667×375)
+
+## Tahap 12. Uji
+- [x] Satu estafet penuh di laptop dan di HP asli (laptop: otomatis lewat Karyaria dengan keyboard; HP: kamu)
+- [ ] Kelancaran terukur di HP
+- [x] Hasil build paling besar 2 MB (0,75 MB)
+- [x] Kamu merasa ketiga bagiannya adil (jawabanmu: enak)
+
+## Tahap 13. Rilis
+- [x] `game.json` dan sampul baru
+- [x] Pasang sebagai `estafet-17an`, keluarkan `balap-karung` dari katalog
+- [x] Perbarui README
+- [ ] Commit, push, dan mainkan di situs tayang
+

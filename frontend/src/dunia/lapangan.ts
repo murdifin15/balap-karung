@@ -3,7 +3,6 @@
 import {
   BoxGeometry,
   BufferGeometry,
-  CapsuleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -21,13 +20,17 @@ import {
 } from "three";
 import { acakDari } from "../aturan/acak.ts";
 import { bahanPbr, bambu, berulang, rumput, tanah, type Peta } from "./bahan.ts";
+import { buatPenonton } from "./penonton.ts";
 import { buatTanaman } from "./tanaman.ts";
 import { ulang } from "./ulang.ts";
-import { LEBAR_JALUR, TURUNAN, WARNA } from "./warna.ts";
+import { JALUR_PEMAIN, jalurX, LEBAR_JALUR, TURUNAN, WARNA } from "./warna.ts";
 
 export interface Lapangan {
-  /** meriah: sesudah ada yang finis; diam: pengguna meminta gerak dikurangi. */
-  geser(jarak: number, waktu: number, meriah: boolean, diam: boolean): void;
+  /**
+   * acuan: benda berulang disusun di sekitar meter ini; fokus: yang dipandang penonton;
+   * meriah: sesudah ada yang finis; diam: pengguna meminta gerak dikurangi.
+   */
+  geser(acuan: number, fokus: number, waktu: number, meriah: boolean, diam: boolean): void;
   mutu(tingkat: number): void;
 }
 
@@ -126,20 +129,6 @@ export function buatLapangan(adegan: Scene): Lapangan {
   const tali = banyak(new BoxGeometry(0.46, 0.018, 0.018), polos(WARNA.tinta), UNTAIAN * PER_UNTAI);
   const tiangUntai = banyak(new CylinderGeometry(0.05, 0.07, 3.9, 8), bambuSepanjang(3.9), UNTAIAN * 2);
 
-  // Penonton di kedua sisi.
-  const BAJU = [WARNA.merah, WARNA.kapur, WARNA.tinta, WARNA.goni, WARNA.merah, WARNA.kapur, TURUNAN.goniGelap];
-  const penonton = Array.from({ length: 140 }, (_, i) => ({
-    x: (i % 2 ? 1 : -1) * (TEPI + 0.45 + acak() * 1.5),
-    dasar: acak() * 64,
-    tinggi: 0.82 + acak() * 0.3,
-    fase: acak() * 7,
-    baju: BAJU[Math.floor(acak() * BAJU.length)]!,
-  }));
-  const badan = banyak(new CapsuleGeometry(0.17, 0.5, 3, 8), polos("#ffffff"), penonton.length, (i) => penonton[i]!.baju);
-  const kepala = banyak(new SphereGeometry(0.14, 10, 8), polos(TURUNAN.kulit), penonton.length);
-  const rambut = banyak(new SphereGeometry(0.15, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), polos("#14213F"), penonton.length);
-  const lengan = banyak(new CapsuleGeometry(0.045, 0.34, 2, 6), polos(TURUNAN.kulit), penonton.length * 2);
-
   // Rumah kampung dan pohon di kejauhan.
   const rumah = Array.from({ length: 12 }, (_, i) => ({
     x: (i % 2 ? 1 : -1) * (8.5 + acak() * 4),
@@ -161,9 +150,9 @@ export function buatLapangan(adegan: Scene): Lapangan {
   );
 
   const tanaman = buatTanaman(adegan);
-  let tingkat = 0;
+  const penonton = buatPenonton(adegan, TEPI, jalurX(JALUR_PEMAIN));
 
-  const geser = (jarak: number, waktu: number, meriah: boolean, diam: boolean) => {
+  const geser = (jarak: number, fokus: number, waktu: number, meriah: boolean, diam: boolean) => {
     // Alasnya melompat per ubin, sehingga teksturnya diam di tanah dan terlihat terlewati.
     alas.position.z = -Math.floor(jarak / UBIN) * UBIN;
     tanaman.geser(jarak);
@@ -195,21 +184,7 @@ export function buatLapangan(adegan: Scene): Lapangan {
       }
     }
 
-    penonton.forEach((p, i) => {
-      // Saat grafis dihemat, separuh penonton tidak digambar.
-      const skala = tingkat >= 2 && i % 4 >= 2 ? 0 : p.tinggi;
-      const z = ulang(p.dasar, 64, jarak);
-      const lonjak = diam ? 0 : Math.abs(Math.sin(waktu * (meriah ? 9 : 5) + p.fase)) * (meriah ? 0.16 : 0.05);
-      taruh(badan, i, p.x, 0.42 * p.tinggi + lonjak, z, 0, skala);
-      taruh(kepala, i, p.x, 1.0 * p.tinggi + lonjak, z, 0, skala);
-      taruh(rambut, i, p.x, 1.02 * p.tinggi + lonjak, z, 0, skala);
-      // Sebagian mengangkat tangan; semuanya saat ada yang finis.
-      const angkat = meriah || i % 3 === 0;
-      for (const [j, sisi] of [-1, 1].entries()) {
-        const sudut = angkat ? -sisi * (0.45 + (diam ? 0 : Math.sin(waktu * 8 + p.fase) * 0.25)) : sisi * 0.25;
-        taruh(lengan, i * 2 + j, p.x + sisi * 0.23 * p.tinggi, (angkat ? 0.9 : 0.55) * p.tinggi + lonjak, z, 0, skala, sudut);
-      }
-    });
+    penonton.geser(jarak, fokus, waktu, meriah, diam);
 
     rumah.forEach((r, i) => {
       const z = ulang(r.dasar, 66, jarak);
@@ -223,7 +198,7 @@ export function buatLapangan(adegan: Scene): Lapangan {
       taruh(tajuk, i, p.x, 2.1 * p.skala, z, 0, p.skala);
     });
 
-    for (const m of [tonggak, tiang, umbul, bendera, tali, tiangUntai, badan, kepala, rambut, lengan, dinding, atap, pintu, batang, tajuk]) {
+    for (const m of [tonggak, tiang, umbul, bendera, tali, tiangUntai, dinding, atap, pintu, batang, tajuk]) {
       m.instanceMatrix.needsUpdate = true;
     }
   };
@@ -231,8 +206,8 @@ export function buatLapangan(adegan: Scene): Lapangan {
   return {
     geser,
     mutu(n) {
-      tingkat = n;
       tanaman.mutu(n);
+      penonton.mutu(n);
     },
   };
 }

@@ -1,12 +1,12 @@
 {
-  "judul": "Balap Karung",
-  "deskripsi": "Ketuk tepat saat mendarat dan jadi yang pertama sampai finis.",
+  "judul": "Estafet 17-an",
+  "deskripsi": "Balap karung, balap sepeda, lalu makan kerupuk. Jadi regu tercepat.",
   "kategori": "refleks",
   "sampul": "sampul.webp",
   "rasio": "16:9",
   "kontrol": {
-    "keyboard": "Spasi atau Enter untuk melompat, P untuk jeda",
-    "sentuh": "Ketuk arena tepat saat mendarat"
+    "keyboard": "Spasi untuk ketuk dan kayuh, panah untuk pindah, P untuk jeda",
+    "sentuh": "Ketuk, tahan, dan geser"
   },
   "skor": { "urutan": "terendah", "satuan": "detik" },
   "tanggalRilis": "2026-12-31"

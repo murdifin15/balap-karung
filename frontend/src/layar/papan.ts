@@ -1,9 +1,30 @@
 // Tulisan dan tombol di atas gambar 3D (HTML biasa, tajam di layar kecil).
 import type { Nilai } from "../aturan/lompatan.ts";
-import { PANJANG, tulisWaktu, type Baris } from "../aturan/lomba.ts";
+import { tulisWaktu, type Baris } from "../aturan/lomba.ts";
+import { SEPEDA } from "../aturan/sepeda.ts";
 import { SETELAN_AWAL, type Setelan } from "../aturan/setelan.ts";
 
-const KATA: Record<Nilai, string> = { pas: "Pas!", lumayan: "Lumayan", kecepetan: "Kecepetan!", telat: "Telat" };
+export type Kata = Nilai | "meleset" | "jatuh" | "byur";
+const KATA: Record<Kata, string> = {
+  pas: "Pas!",
+  lumayan: "Lumayan",
+  kecepetan: "Kecepetan!",
+  telat: "Telat",
+  meleset: "Meleset",
+  jatuh: "Jatuh!",
+  byur: "Byur!",
+};
+
+/** Nama tiap bagian dan cara mainnya, menurut HP (sentuh) atau laptop (papan tombol). */
+const BAGIAN = [
+  { judul: "Karung!", sentuh: "Ketuk saat karung menyentuh tanah.", tombol: "Tekan Spasi saat karung menyentuh tanah." },
+  {
+    judul: "Sepeda!",
+    sentuh: "Tahan untuk mengayuh, geser untuk menghindar.",
+    tombol: "Tahan Spasi untuk mengayuh, panah kiri dan kanan untuk menghindar.",
+  },
+  { judul: "Kerupuk!", sentuh: "Ketuk saat kerupuk tepat di mulut.", tombol: "Tekan Spasi saat kerupuk tepat di mulut." },
+];
 
 export interface Aksi {
   mulai(): void;
@@ -22,15 +43,23 @@ export interface Papan {
   angin(kuat: number): void;
   waktu(detik: number): void;
   urutan(n: number): void;
-  kemajuan(jarak: readonly number[]): void;
+  /** Kemajuan keempat regu, 0 sampai 3; regu pemain lebih dulu. */
+  kemajuan(nilai: readonly number[]): void;
+  /** Bagian yang sedang berjalan, 0 sampai 2. */
+  bagian(ke: number): void;
   aba(teks: string): void;
+  /** Spanduk nama bagian berikutnya; null menyembunyikan. */
+  oper(ke: number | null): void;
   /** rekor: null bila game tidak tersambung ke Karyaria. */
-  hasil(baris: readonly Baris[], rekor: { waktu: number; baru: boolean } | null): void;
+  hasil(baris: readonly Baris[], waktuBagian: readonly number[], rekor: { waktu: number; baru: boolean } | null): void;
   /** true bila papan hasil tampil dan tombol "Main lagi" sudah bisa dipakai. */
   bisaMainLagi(): boolean;
   irama(tingkat: number): void;
-  kata(nilai: Nilai): void;
-  petunjuk(tampil: boolean): void;
+  jarak(meter: number): void;
+  gigitan(bagian: number): void;
+  kata(kata: Kata): void;
+  /** Petunjuk kecil di bawah saat bagian `ke` baru mulai; null menyembunyikan. */
+  petunjuk(ke: number | null): void;
   catatSelisih(detik: number): void;
   kelancaran(gambarPerDetik: number): void;
   geser(): number; // detik yang dikurangkan dari jam ketukan
@@ -120,6 +149,16 @@ export function buatPapan(setelan: Setelan, uji: boolean, aksi: Aksi): Papan {
   const elIrama = cari<HTMLElement>("#irama");
   const elKata = cari<HTMLElement>("#kata");
   const elPetunjuk = cari<HTMLElement>("#petunjuk");
+  const elOper = cari<HTMLElement>("#oper");
+  const elOperJudul = cari<HTMLElement>("#oper h2");
+  const elOperCara = cari<HTMLElement>("#oper p");
+  const labelBagian = [...document.querySelectorAll<HTMLElement>("#nama-bagian span")];
+  const elJarak = cari<HTMLElement>("#jarak");
+  const elGigitan = cari<HTMLElement>("#gigitan");
+  const kotakGigitan = [...elGigitan.querySelectorAll("i")];
+  const elBagian = [cari("#waktu-karung"), cari("#waktu-sepeda"), cari("#waktu-kerupuk")];
+  const sentuh = matchMedia("(pointer: coarse)");
+  const cara = (ke: number) => BAGIAN[ke]![sentuh.matches ? "sentuh" : "tombol"];
   const elSelisih = cari<HTMLElement>("#selisih");
   const elFps = cari<HTMLElement>("#fps");
 
@@ -146,8 +185,9 @@ export function buatPapan(setelan: Setelan, uji: boolean, aksi: Aksi): Papan {
 
   let angin = 0;
 
-  let tertulis = { waktu: "", urutan: 0, irama: -1, aba: "" };
+  let tertulis = { waktu: "", urutan: 0, irama: -1, aba: "", bagian: -1, oper: -1, petunjuk: -1, jarak: -1, gigitan: -1 };
   let jedaTombol = 0;
+  let jedaKata = 0;
 
   return {
     siapLomba() {
@@ -157,6 +197,9 @@ export function buatPapan(setelan: Setelan, uji: boolean, aksi: Aksi): Papan {
       elHasil.hidden = true;
       elJeda.hidden = true;
       tombolJeda.hidden = false;
+      elOper.hidden = true;
+      elPetunjuk.hidden = true;
+      tertulis.oper = tertulis.petunjuk = -1;
       selisih.length = 0;
       elSelisih.textContent = "Belum ada ketukan";
       elKata.textContent = "";
@@ -188,19 +231,48 @@ export function buatPapan(setelan: Setelan, uji: boolean, aksi: Aksi): Papan {
       tertulis.urutan = n;
       elUrutan.textContent = `ke-${n}`;
     },
-    kemajuan(jarak) {
-      penanda.forEach((b, i) => (b.style.left = `${Math.min((jarak[i] ?? 0) / PANJANG, 1) * 100}%`));
+    kemajuan(nilai) {
+      penanda.forEach((b, i) => (b.style.left = `${(Math.min(nilai[i] ?? 0, 3) / 3) * 100}%`));
+    },
+    bagian(ke) {
+      if (ke === tertulis.bagian) return;
+      tertulis.bagian = ke;
+      labelBagian.forEach((s, i) => s.classList.toggle("aktif", i === ke));
+      [elIrama, elJarak, elGigitan].forEach((e, i) => (e.hidden = i !== ke));
+    },
+    oper(ke) {
+      const n = ke ?? -1;
+      if (n === tertulis.oper) return;
+      tertulis.oper = n;
+      elOper.hidden = ke === null;
+      if (ke === null) return;
+      elOperJudul.textContent = BAGIAN[ke]!.judul;
+      elOperCara.textContent = cara(ke);
+      elKata.className = "";
+    },
+    jarak(meter) {
+      const n = Math.floor(meter);
+      if (n === tertulis.jarak) return;
+      tertulis.jarak = n;
+      elJarak.textContent = `${n} / ${SEPEDA.panjang} m`;
+    },
+    gigitan(bagian) {
+      if (bagian === tertulis.gigitan) return;
+      tertulis.gigitan = bagian;
+      elGigitan.setAttribute("aria-label", `Kerupuk dimakan ${bagian} dari ${kotakGigitan.length}`);
+      kotakGigitan.forEach((kotak, i) => kotak.classList.toggle("isi", i < bagian));
     },
     aba(teks) {
       if (teks === tertulis.aba) return;
       elAba.textContent = tertulis.aba = teks;
     },
     bisaMainLagi: () => !elHasil.hidden && !tombolLagi.disabled,
-    hasil(baris, rekor) {
+    hasil(baris, waktuBagian, rekor) {
+      elBagian.forEach((e, i) => (e.textContent = tulisWaktu(waktuBagian[i] ?? 0)));
       elRekor.hidden = rekor === null;
       if (rekor) elRekor.textContent = `${rekor.baru ? "Rekor baru" : "Rekormu"}: ${tulisWaktu(rekor.waktu)}`;
       const posisi = baris.findIndex((b) => b.pemain) + 1;
-      elJuara.textContent = `Kamu juara ${posisi}`;
+      elJuara.textContent = `Regumu juara ${posisi}`;
       elDaftar.replaceChildren(
         ...baris.map((b) => {
           const li = document.createElement("li");
@@ -229,14 +301,20 @@ export function buatPapan(setelan: Setelan, uji: boolean, aksi: Aksi): Papan {
       elIrama.setAttribute("aria-label", `Irama ${tingkat} dari ${setelan.iramaPenuh}`);
       elIrama.querySelectorAll("i").forEach((kotak, i) => kotak.classList.toggle("isi", i < tingkat));
     },
-    kata(nilai) {
-      elKata.textContent = KATA[nilai];
+    kata(kata) {
+      elKata.textContent = KATA[kata];
       elKata.className = "";
       void elKata.offsetWidth; // mengulang gerak munculnya
-      elKata.className = `muncul ${nilai}`;
+      elKata.className = `muncul ${kata}`;
+      clearTimeout(jedaKata);
+      jedaKata = window.setTimeout(() => (elKata.className = ""), 900);
     },
-    petunjuk(tampil) {
-      elPetunjuk.hidden = !tampil;
+    petunjuk(ke) {
+      const n = ke ?? -1;
+      if (n === tertulis.petunjuk) return;
+      tertulis.petunjuk = n;
+      elPetunjuk.hidden = ke === null;
+      if (ke !== null) elPetunjuk.textContent = cara(ke);
     },
     catatSelisih(detik) {
       selisih.push(detik);

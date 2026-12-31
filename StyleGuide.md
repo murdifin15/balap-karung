@@ -95,11 +95,13 @@ Nama rata kiri, waktu rata kanan. Spanduk dan tombol di menu rata tengah.
 
 ## 5. Peserta
 
-Model 3D yang dibuat lewat kode: badan, kepala, ikat kepala, dan karung, berbentuk halus dan membulat. Karungnya bertekstur anyaman goni. Tiap karung punya cetakan stensil dan nomor berbeda **di sisi belakang**, misalnya "BERAS PULEN" atau "GULA PASIR", tanpa merek asli.
+Model 3D yang dibuat lewat kode, berproporsi manusia: batang tubuh berpinggang, bahu, leher, telinga, rambut, lengan bersiku, dan tangan yang menggenggam bibir karung. Sikunya dihitung dari letak bahu dan tangan, jadi lengan menekuk sendiri. Saat menolak dan mendarat pinggangnya turun dan condong ke depan, lalu kepalanya mengangguk menyusul. Sari berkuncir, Pak Karto beruban dan bercaping. Semua pelari punya mata, alis, hidung, mulut, dan telinga, walau dari kamera belakang baru terlihat saat kepalanya menoleh. Karungnya bertekstur anyaman goni. Tiap karung punya cetakan stensil dan nomor berbeda **di sisi belakang**, misalnya "BERAS PULEN" atau "GULA PASIR", tanpa merek asli.
 
 Pemain dikenali dari nomor 1, ikat kepala merah putih, dan tulisan "Kamu". Warna bukan satu-satunya pembeda.
 
-**Permukaan (PBR).** Ditambahkan sesudah rilis atas permintaan pengguna. Tanah, rumput, karung goni, dan bambu punya peta warna, tonjolan, dan kekasaran, semuanya dibuat lewat kode. Warnanya tetap dari palet; teksturnya hanya memberi terang gelap. Bambu sedikit mengilap, lainnya kusam. Tonjolan goni sengaja lemah supaya stensil tetap terbaca. Penonton, rumah, dan pohon tetap polos supaya pelari menonjol. Saat grafis dihemat (tingkat 2), permukaannya kembali ke bahan sederhana.
+**Permukaan (PBR).** Ditambahkan sesudah rilis atas permintaan pengguna. Tanah, rumput, karung goni, dan bambu punya peta warna, tonjolan, dan kekasaran, semuanya dibuat lewat kode. Warnanya tetap dari palet; teksturnya hanya memberi terang gelap. Bambu sedikit mengilap, lainnya kusam. Tonjolan goni sengaja lemah supaya stensil tetap terbaca. Penonton, rumah, dan pohon tetap polos (tanpa PBR) supaya pelari menonjol.
+
+**Penonton.** 140 orang berbadan manusia lengkap dengan kaki dan wajah, campuran anak-anak dan dewasa, dengan rambut pendek, rambut panjang, peci, caping, dan kerudung. Mereka berputar mengikuti pemain. Sebagian mengangkat tangan, sebagian bertepuk tangan, sebagian menonton santai; saat ada yang finis semuanya bersorak. Saat grafis dihemat (tingkat 2), permukaannya kembali ke bahan sederhana.
 
 ## 6. Gerak dan bunyi
 
@@ -141,3 +143,50 @@ Rancangan pertama yang terlintas adalah game kasual pada umumnya. Ini yang digan
 | Kartu putih bersudut bulat | Spanduk dan papan tulis | Benda yang ada di lomba kampung |
 | Hujan konfeti | Tali finis putus | Lebih khas, satu momen saja |
 | Gambar datar tampak samping | 3D dari belakang pelari | Pemain merasa ikut berlomba |
+
+## 9. Versi 2: Estafet 17-an
+
+Konsepnya tetap lapangan kampung saat 17 Agustus, dengan warna dan huruf yang sama. Yang diingat pemain juga tetap sama: **lingkaran kapur** menandai kapan harus bertindak, di karung (titik mendarat) dan di kerupuk (di depan mulut).
+
+**Regu.** Tiap regu tiga orang berbaju sewarna dan bernomor sama. Regumu berbaju putih dengan ikat kepala merah putih. Pembawa sepeda dan pemakan kerupuk berkaki lengkap, bercelana dan bersepatu.
+
+**Lintasan.** Jalur dilebarkan menjadi 1,5 m supaya sepeda punya tiga posisi. Urutannya terlihat sebagai tempat yang berbeda di satu lapangan: garis start karung, deretan sepeda yang diparkir, lalu gawang bambu dengan kerupuk tergantung.
+
+**Sepeda.** Sepeda ontel tua dengan boncengan, warna tinta dan merah. Lubang berupa cekungan gelap bertepi tanah; genangan berupa bidang biru mengilap yang memantulkan cahaya. Keduanya dibedakan lewat bentuk, bukan hanya warna.
+
+**Kamera**
+
+| Bagian | Kamera |
+|---|---|
+| Karung | Di belakang pelari, seperti sekarang |
+| Sepeda | Di belakang, lebih tinggi sedikit supaya rintangan terlihat jauh |
+| Kerupuk | Berputar ke depan samping: wajah pemain dan kerupuk yang berayun terlihat jelas |
+
+**Kerupuk**
+
+```
+┌────────────────────────────────────────────────┐
+│ 31,20   ke-2    karung ● sepeda ● kerupuk ○  ❚❚│
+│ ════════════════════╤═══════════════════ tali  │
+│                     │                          │
+│               ╲     │     ╱   ayunan           │
+│                  ( ◎ )   ← lingkaran di mulut  │
+│                   wajah                        │
+│          bagian kerupuk  ▮▮▮▮▮▮▯▯▯▯            │
+└────────────────────────────────────────────────┘
+```
+
+**Oper.** Spanduk kain di tepi bawah (juga saat hitung mundur), supaya pelari dan perpindahan kameranya tetap terlihat. Isinya nama bagian dan satu kalimat cara mainnya, misalnya "Sepeda! Tahan untuk mengayuh, geser untuk menghindar."
+
+**Momen khas.** Satu momen saja yang dibuat meriah: **kerupuk habis**, seluruh penonton bersorak dan spanduk FINIS terlihat. Perpindahan lain dibuat cepat dan tenang.
+
+**Gerak dikurangi.** Kamera berpindah dengan potongan langsung, tanpa berputar.
+
+**Yang diputuskan saat membangun**
+
+- Saat berputar ke kerupuk, kamera merapat dan naik di tengah jalan, supaya tidak melewati tiang gawang atau menembus orang di jalur sebelah.
+- Di dekat kerupuk, papan nama lawan disembunyikan karena hanya terpotong di tepi layar; nomor dada dan warna baju cukup membedakan.
+- Pesepeda yang sudah sampai menepi, supaya tidak berada di belakang lingkaran kapur.
+- Gawang kerupuk sekaligus garis akhir: spanduk FINIS ada di atasnya, dan kamera mundur memperlihatkannya sesudah kerupuk habis.
+
+**Bunyi baru:** kayuhan dan bel sepeda, cipratan genangan, dan "kriuk" tiap gigitan. Tiap bunyi punya pasangan tampilan.

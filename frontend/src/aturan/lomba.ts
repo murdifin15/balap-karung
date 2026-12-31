@@ -1,39 +1,23 @@
-// Panjang lintasan, peringkat, dan hasil akhir.
-import { letakLawan, type Rencana } from "./lawan.ts";
-
-export const PANJANG = 45;
-
-export interface Peserta {
-  nama: string;
-  rencana: Rencana;
-}
+// Hasil akhir estafet, dan cara menulis waktu.
+import { kemajuanRegu, type Estafet, type Regu } from "./estafet.ts";
 
 export interface Baris {
   nama: string;
   pemain: boolean;
   waktu: number | null; // null: belum finis saat pemain finis
-  jarak: number;
+  kemajuan: number; // 0 sampai 3
 }
 
-/** Peringkat pemain pada `waktu` detik sejak aba-aba. */
-export function peringkat(jarakPemain: number, waktu: number, lawan: readonly Peserta[]): number {
-  return 1 + lawan.filter((l) => l.rencana.finis <= waktu || letakLawan(l.rencana, waktu).jarak > jarakPemain).length;
-}
-
-/** Urutan juara pada saat pemain menyentuh garis finis. */
-export function susunHasil(waktuPemain: number, lawan: readonly Peserta[]): Baris[] {
-  const baris: Baris[] = lawan.map((l) => {
-    const sampai = l.rencana.finis <= waktuPemain;
-    return {
-      nama: l.nama,
-      pemain: false,
-      waktu: sampai ? l.rencana.finis : null,
-      jarak: sampai ? PANJANG : letakLawan(l.rencana, waktuPemain).jarak,
-    };
+/** Urutan juara pada saat regu pemain finis. */
+export function susunHasil(estafet: Estafet, lawan: readonly Regu[]): Baris[] {
+  const finis = estafet.finis ?? Infinity;
+  const baris: Baris[] = lawan.map((r) => {
+    const sampai = r.kerupuk.finis <= finis;
+    return { nama: r.nama, pemain: false, waktu: sampai ? r.kerupuk.finis : null, kemajuan: sampai ? 3 : kemajuanRegu(r, finis) };
   });
-  baris.push({ nama: "Kamu", pemain: true, waktu: waktuPemain, jarak: PANJANG });
+  baris.push({ nama: "Kamu", pemain: true, waktu: estafet.finis, kemajuan: 3 });
   return baris.sort((a, b) =>
-    a.waktu !== null && b.waktu !== null ? a.waktu - b.waktu : a.waktu !== null ? -1 : b.waktu !== null ? 1 : b.jarak - a.jarak,
+    a.waktu !== null && b.waktu !== null ? a.waktu - b.waktu : a.waktu !== null ? -1 : b.waktu !== null ? 1 : b.kemajuan - a.kemajuan,
   );
 }
 

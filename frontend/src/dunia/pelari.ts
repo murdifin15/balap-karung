@@ -1,29 +1,36 @@
 // Pelari bentuk sederhana yang dibuat lewat kode, dilihat dari belakang.
 import {
   CanvasTexture,
-  CapsuleGeometry,
-  CylinderGeometry,
   DoubleSide,
   Group,
   LatheGeometry,
   Mesh,
   MeshLambertMaterial,
   PlaneGeometry,
-  SphereGeometry,
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
-  ConeGeometry,
   Vector2,
   Vector3,
 } from "three";
 import { anyaman, bahanPbr, berulang } from "./bahan.ts";
+import { letakSiku } from "./sendi.ts";
+import { BAHU, bahanBadan, batangTubuh, kepala, kuncir, LENGAN_ATAS, LENGAN_BAWAH, lenganAtas, lenganBawah, TINGGI_LEHER } from "./tubuh.ts";
 import { TURUNAN, WARNA } from "./warna.ts";
+
+/** Sikap badan pada satu saat; semuanya 0 sampai 1 kecuali tinggi lompatan dan waktu. */
+export interface Sikap {
+  angkat: number; // tinggi lompatan, meter
+  gepeng: number; // karung menyentuh tanah
+  jongkok: number; // lutut menekuk: saat mendarat dan saat menolak
+  angguk: number; // kepala menyusul badan sesaat kemudian
+  rebah: number; // jatuh
+  waktu: number;
+}
 
 export interface Pelari3D {
   benda: Group;
-  /** angkat: tinggi lompatan; gepeng: 0 sampai 1 saat menyentuh tanah; rebah: 0 sampai 1 saat jatuh. */
-  atur(angkat: number, gepeng: number, rebah: number, waktu: number): void;
+  atur(sikap: Sikap): void;
   /** Papan nama disembunyikan saat pelari sangat dekat kamera, supaya tidak jadi raksasa. */
   tampilNama(ya: boolean): void;
 }
@@ -57,15 +64,6 @@ function teksturGoni(nomor: number, cap: string[]): CanvasTexture {
   return t;
 }
 
-/** Kapsul yang membentang dari titik a ke titik b, untuk lengan. */
-function ruas(a: Vector3, b: Vector3, tebal: number, bahan: MeshLambertMaterial): Mesh {
-  const arah = b.clone().sub(a);
-  const m = new Mesh(new CapsuleGeometry(tebal, arah.length(), 4, 8), bahan);
-  m.position.copy(a).add(b).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), arah.normalize());
-  return m;
-}
-
 export interface Rupa {
   nama: string;
   nomor: number;
@@ -73,10 +71,13 @@ export interface Rupa {
   baju: string;
   ikat: [string, string];
   caping?: boolean;
+  /** Warna rambut; hitam bila tidak disebut. */
+  rambut?: string;
+  kuncir?: boolean;
 }
 
 /** Papan nama kecil di atas kepala, supaya peserta tidak hanya dibedakan lewat warna. */
-function papanNama(nama: string, pemain: boolean): Sprite {
+export function papanNama(nama: string, pemain: boolean): Sprite {
   const k = document.createElement("canvas");
   k.width = 256;
   k.height = 72;
@@ -99,69 +100,74 @@ function papanNama(nama: string, pemain: boolean): Sprite {
   return s;
 }
 
-export function buatPelari(rupa: Rupa): Pelari3D {
-  const kulit = new MeshLambertMaterial({ color: TURUNAN.kulit });
-  const baju = new MeshLambertMaterial({ color: rupa.baju });
-  const merah = new MeshLambertMaterial({ color: rupa.ikat[0] });
-  const putih = new MeshLambertMaterial({ color: rupa.ikat[1] });
-  const rambut = new MeshLambertMaterial({ color: "#14213F" });
+const PINGGANG = 0.62;
+const TINGGI_KARUNG = 0.72;
 
+export function buatPelari(rupa: Rupa): Pelari3D {
   const badan = new Group();
 
+  // Bibir karungnya digulung; gambarnya tetap dihitung sampai titik ke-8, yaitu bibir bawah.
   const bentuk = [
-    [0, 0.0], [0.17, 0.0], [0.25, 0.05], [0.285, 0.18], [0.27, 0.34], [0.245, 0.5], [0.255, 0.64], [0.29, 0.72],
+    [0, 0.0], [0.17, 0.0], [0.25, 0.05], [0.285, 0.18], [0.27, 0.34], [0.245, 0.5], [0.255, 0.64], [0.29, TINGGI_KARUNG],
+    [0.308, 0.735], [0.296, 0.755], [0.272, 0.742],
   ].map(([r, y]) => new Vector2(r, y));
+  // Mulai dari sisi depan, supaya tengah gambar jatuh di sisi belakang karung.
+  const kain = new LatheGeometry(bentuk, 48, Math.PI);
+  const titik = kain.attributes.position!;
+  const uv = kain.attributes.uv!;
+  for (let i = 0; i < titik.count; i++) {
+    const baris = i % bentuk.length;
+    uv.setY(i, Math.min(baris, 7) / 7);
+    // Lipatan kain, makin dalam mendekati bibir yang digenggam.
+    const sudut = Math.atan2(titik.getX(i), titik.getZ(i));
+    const lipat = 1 + Math.sin(sudut * 9 + titik.getY(i) * 14) * 0.035 * Math.min(baris / 7, 1) ** 2;
+    titik.setX(i, titik.getX(i) * lipat);
+    titik.setZ(i, titik.getZ(i) * lipat);
+  }
+  kain.computeVertexNormals();
   // Cetakan stensil tetap satu per karung; tonjolan anyamannya diulang mengelilinginya.
   const tenun = berulang(anyaman(), 10, 5);
-  // Mulai dari sisi depan, supaya tengah gambar jatuh di sisi belakang karung.
   const karung = new Mesh(
-    new LatheGeometry(bentuk, 40, Math.PI),
+    kain,
     // Tonjolannya lemah saja, supaya nomor dan cap stensil tetap terbaca.
     bahanPbr({ map: teksturGoni(rupa.nomor, rupa.cap), normalMap: tenun.normalMap, normalScale: new Vector2(0.3, 0.3), roughness: 0.95, side: DoubleSide }),
   );
 
-  const torso = new Mesh(new CapsuleGeometry(0.17, 0.26, 6, 16), baju);
-  torso.position.y = 0.84;
-  const leher = new Mesh(new CylinderGeometry(0.06, 0.07, 0.1, 10), kulit);
-  leher.position.y = 1.12;
-  const kepala = new Mesh(new SphereGeometry(0.155, 20, 16), kulit);
-  kepala.position.y = 1.27;
-  const ubun = new Mesh(new SphereGeometry(0.165, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), rambut);
-  ubun.position.y = 1.275;
-  ubun.rotation.x = 0.35;
+  const warnaRambut = rupa.rambut ?? "#14213F";
+  const pinggang = new Group();
+  const batang = new Mesh(batangTubuh(rupa.baju, rupa.ikat[0]), bahanBadan);
+  const leher = new Group();
+  leher.position.y = TINGGI_LEHER;
+  leher.add(
+    new Mesh(kepala({ kulit: TURUNAN.kulit, rambut: warnaRambut, ikat: rupa.ikat, caping: rupa.caping ? WARNA.goni : undefined }), bahanBadan),
+  );
+  pinggang.add(batang, leher);
 
-  // Ikat kepala merah putih, dengan ujung berkibar di belakang.
-  const ikatMerah = new Mesh(new CylinderGeometry(0.17, 0.17, 0.035, 24, 1, true), merah);
-  ikatMerah.position.y = 1.325;
-  const ikatPutih = new Mesh(new CylinderGeometry(0.17, 0.17, 0.035, 24, 1, true), putih);
-  ikatPutih.position.y = 1.29;
-  const ujung = [merah, putih].map((bahan, i) => {
+  // Ujung ikat kepala yang berkibar, dan kuncir.
+  const ujung = rupa.ikat.map((warna, i) => {
     const pangkal = new Group();
-    const pita = new Mesh(new PlaneGeometry(0.05, 0.24), bahan.clone());
-    (pita.material as MeshLambertMaterial).side = DoubleSide;
-    pita.position.y = -0.12;
+    const pita = new Mesh(new PlaneGeometry(0.038, 0.2), new MeshLambertMaterial({ color: warna, side: DoubleSide }));
+    pita.position.y = -0.1;
     pangkal.add(pita);
-    pangkal.position.set(i ? 0.035 : -0.035, 1.3, 0.17);
+    pangkal.position.set(i ? 0.03 : -0.03, 0.17, 0.15);
     pangkal.rotation.z = i ? 0.35 : -0.35;
-    badan.add(pangkal);
+    leher.add(pangkal);
     return pangkal;
   });
-
-  for (const s of [-1, 1]) {
-    const bahu = new Vector3(s * 0.19, 1.02, 0);
-    const siku = new Vector3(s * 0.34, 0.83, 0.02);
-    const tangan = new Vector3(s * 0.27, 0.72, -0.04);
-    const telapak = new Mesh(new SphereGeometry(0.055, 10, 8), kulit);
-    telapak.position.copy(tangan);
-    badan.add(ruas(bahu, siku, 0.055, baju), ruas(siku, tangan, 0.045, kulit), telapak);
+  const ekor = rupa.kuncir ? new Mesh(kuncir(warnaRambut, rupa.ikat[0]), bahanBadan) : null;
+  if (ekor) {
+    ekor.position.set(0, 0.13, 0.15);
+    leher.add(ekor);
   }
 
-  badan.add(karung, torso, leher, kepala, ubun, ikatMerah, ikatPutih);
-  if (rupa.caping) {
-    const caping = new Mesh(new ConeGeometry(0.3, 0.16, 24), new MeshLambertMaterial({ color: WARNA.goni }));
-    caping.position.y = 1.45;
-    badan.add(caping);
-  }
+  const lengan = [-1, 1].map((sisi) => {
+    const atas = new Mesh(lenganAtas(rupa.baju, TURUNAN.kulit), bahanBadan);
+    const bawah = new Mesh(lenganBawah(TURUNAN.kulit, sisi), bahanBadan);
+    badan.add(atas, bawah);
+    return { sisi, atas, bawah };
+  });
+
+  badan.add(karung, pinggang);
   badan.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = true;
   });
@@ -170,17 +176,50 @@ export function buatPelari(rupa: Rupa): Pelari3D {
   const nama = papanNama(rupa.nama, rupa.nomor === 1);
   benda.add(badan, nama);
 
+  const BAWAH = new Vector3(0, -1, 0);
+  const bahu = new Vector3();
+  const tangan = new Vector3();
+  const arah = new Vector3();
+
   return {
     benda,
     tampilNama: (ya) => (nama.visible = ya),
-    atur(angkat, gepeng, rebah, waktu) {
+    atur({ angkat, gepeng, jongkok, angguk, rebah, waktu }) {
+      const diUdara = Math.min(angkat / 0.38, 1);
+      const napas = Math.sin(waktu * 2.6 + rupa.nomor);
       badan.position.y = angkat + rebah * 0.2;
-      nama.position.y = 1.72 + angkat - rebah * 0.9;
-      badan.scale.set(1 + gepeng * 0.12, 1 - gepeng * 0.14, 1 + gepeng * 0.12);
       badan.rotation.x = -rebah * 1.4; // terjerembap ke depan
+      nama.position.y = 1.72 + angkat - rebah * 0.9;
+
+      // Karung melar ditarik ke atas saat melayang, dan gepeng saat menyentuh tanah.
+      const tinggi = 1 - gepeng * 0.14 + diUdara * 0.05;
+      karung.scale.set(1 + gepeng * 0.12, tinggi, 1 + gepeng * 0.12);
+
+      // Lutut menekuk terlihat dari pinggang yang turun dan badan yang condong ke depan.
+      pinggang.position.set(0, PINGGANG - jongkok * 0.1 + diUdara * 0.02, -jongkok * 0.03);
+      pinggang.rotation.x = -0.1 - jongkok * 0.34 + diUdara * 0.14;
+      batang.scale.set(1 + napas * 0.012, 1, 1 + napas * 0.02);
+      // Kepala tetap memandang ke depan, lalu mengangguk menyusul badan.
+      leher.rotation.x = -pinggang.rotation.x * 0.7 - angguk * 0.22 - rebah * 0.3;
+      leher.rotation.y = Math.sin(waktu * 0.7 + rupa.nomor * 2) * 0.16 * (1 - diUdara);
+
+      pinggang.updateMatrix();
+      for (const { sisi, atas, bawah } of lengan) {
+        bahu.set(sisi * BAHU.x, BAHU.y, 0).applyMatrix4(pinggang.matrix);
+        // Tangan menggenggam bibir karung; saat jatuh dilepas dan menjulur ke depan.
+        tangan.set(sisi * 0.3, TINGGI_KARUNG * tinggi + 0.025, -0.03);
+        tangan.lerp(arah.set(sisi * 0.2, 0.86, -0.44), rebah);
+        const siku = letakSiku(bahu, tangan, LENGAN_ATAS, LENGAN_BAWAH, arah.set(sisi, -0.1, 0.55));
+        atas.position.copy(bahu);
+        atas.quaternion.setFromUnitVectors(BAWAH, arah.copy(siku).sub(bahu).normalize());
+        bawah.position.copy(siku);
+        bawah.quaternion.setFromUnitVectors(BAWAH, arah.copy(tangan).sub(siku).normalize());
+      }
+
       for (const [i, pangkal] of ujung.entries()) {
         pangkal.rotation.x = -0.25 - angkat * 1.8 + Math.sin(waktu * 9 + i * 2) * 0.12;
       }
+      if (ekor) ekor.rotation.x = -0.2 - angkat * 1.4 + angguk * 0.5 + Math.sin(waktu * 6) * 0.06;
     },
   };
 }

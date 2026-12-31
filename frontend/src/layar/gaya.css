@@ -96,14 +96,41 @@ body {
   font-size: max(18px, calc(var(--u) * 34));
 }
 
+.tengah {
+  flex: 1;
+  margin: 0 calc(var(--u) * 26) 0 calc(var(--u) * 14);
+  padding-top: max(8px, calc(var(--u) * 14));
+}
+
+/* Satu batang untuk tiga bagian; garis pemisahnya di sepertiga dan dua pertiga. */
 #kemajuan {
   position: relative;
-  flex: 1;
-  align-self: center;
   height: max(8px, calc(var(--u) * 10));
-  margin: 0 calc(var(--u) * 26) 0 calc(var(--u) * 14);
-  background: var(--kapur);
+  background:
+    linear-gradient(90deg, transparent calc(33.333% - 1px), var(--tinta) 0 calc(33.333% + 1px), transparent 0 calc(66.667% - 1px), var(--tinta) 0 calc(66.667% + 1px), transparent 0),
+    var(--kapur);
   border: 2px solid var(--tinta);
+}
+
+#nama-bagian {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  margin-top: max(9px, calc(var(--u) * 16));
+  font-size: max(12px, calc(var(--u) * 19));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+#nama-bagian span {
+  padding: 0 0.45em;
+  border-radius: 3px;
+  background: rgb(251 251 246 / 0.75);
+}
+
+#nama-bagian span.aktif {
+  background: var(--tinta);
+  color: var(--kapur);
 }
 
 #kemajuan::after {
@@ -211,7 +238,9 @@ button:focus-visible {
 }
 
 #kata.kecepetan,
-#kata.telat {
+#kata.telat,
+#kata.jatuh,
+#kata.meleset {
   background: var(--merah);
   color: var(--kapur);
 }
@@ -230,7 +259,7 @@ button:focus-visible {
 
 #petunjuk {
   position: absolute;
-  top: 32%;
+  bottom: calc(var(--u) * 74);
   left: 50%;
   translate: -50% 0;
   width: max-content;
@@ -255,24 +284,59 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-#irama {
+.ukuran {
   display: flex;
   align-items: center;
   gap: 0.3em;
+  margin-left: auto;
   padding: 0.25em 0.6em;
   background: var(--tinta);
   color: var(--kapur);
+  font-variant-numeric: tabular-nums;
 }
 
-#irama i {
+.ukuran i {
   width: 0.75em;
   height: 1.2em;
   border: 2px solid var(--kapur);
 }
 
-#irama i.isi {
+#gigitan i {
+  width: 0.55em;
+}
+
+.ukuran i.isi {
   background: var(--goni);
   border-color: var(--goni);
+}
+
+/* Spanduk kain nama bagian, menempel di bawah supaya pelari dan perpindahan kamera terlihat. */
+#oper {
+  position: absolute;
+  bottom: calc(var(--u) * 8);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 92%;
+  padding: 0 calc(var(--u) * 40) calc(var(--u) * 4);
+  line-height: 1.3;
+  background: var(--kapur);
+  border-block: max(5px, calc(var(--u) * 10)) solid var(--merah);
+  text-align: center;
+  pointer-events: none;
+}
+
+#oper h2 {
+  font-size: max(24px, calc(var(--u) * 46));
+}
+
+#oper p {
+  font-weight: 700;
+}
+
+/* Selama spanduknya tampil, penunjuk di pojok belum diperlukan. */
+#arena:has(#oper:not([hidden])) .bawah {
+  visibility: hidden;
 }
 
 #setel {
@@ -435,7 +499,7 @@ h2 {
 
 /* Di menu hanya tombol suara yang perlu. */
 .menu .papan-kiri,
-.menu #kemajuan,
+.menu .tengah,
 .menu .bawah {
   visibility: hidden;
 }
@@ -478,7 +542,7 @@ button.ikon .bisu {
 
 /* Sesudah finis, spanduk FINIS dibiarkan terlihat: tulisan dan penunjuk lomba disembunyikan. */
 .usai #kata,
-.usai #kemajuan,
+.usai .tengah,
 .usai .bawah {
   visibility: hidden;
 }
@@ -490,6 +554,7 @@ button.ikon .bisu {
 
 /* Saat dijeda, tulisan lain tidak mengintip dari balik papan. */
 .dijeda #petunjuk,
+.dijeda #oper,
 .dijeda #kata {
   visibility: hidden;
 }
@@ -538,6 +603,23 @@ button.ikon .bisu {
   overflow-y: auto;
   gap: calc(var(--u) * 8);
   padding: calc(var(--u) * 14) calc(var(--u) * 24);
+}
+
+#waktu-bagian {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+#waktu-bagian dt {
+  font-size: 0.75em;
+  color: var(--goni);
+}
+
+#waktu-bagian dd {
+  font-weight: 700;
 }
 
 #rekor {
@@ -597,6 +679,10 @@ button.ikon .bisu {
 
   #daftar-juara li {
     padding-block: 0;
+  }
+
+  #waktu-bagian {
+    line-height: 1.05;
   }
 
   #hasil #lagi {

@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "./", // alamat file relatif, karena game dibuka dari /games/balap-karung/
+  base: "./", // alamat file relatif, karena game dibuka dari /games/<nama game>/
   server: { port: 5600, strictPort: true },
   build: {
     target: "es2023",

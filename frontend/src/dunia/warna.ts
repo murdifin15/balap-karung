@@ -15,6 +15,6 @@ export const TURUNAN = {
   rumputGelap: "#3F8239",
 } as const;
 
-export const LEBAR_JALUR = 1.2;
+export const LEBAR_JALUR = 1.5; // cukup untuk tiga posisi sepeda
 export const jalurX = (nomor: number): number => (nomor - 2.5) * LEBAR_JALUR; // jalur 1 sampai 4
 export const JALUR_PEMAIN = 2;

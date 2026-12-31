@@ -22,6 +22,10 @@ export function pasangSikap(model: Pelari3D, k: Keadaan, waktu: number): number 
   }
   // Karung gepeng sebentar sesudah menyentuh tanah.
   const gepeng = !k.jatuh && k.sejakMendarat < 0.14 ? Math.sin((k.sejakMendarat / 0.14) * Math.PI) : 0;
-  model.atur(angkat, gepeng, rebah, waktu);
+  // Jongkok: sekejap sesudah mendarat, dan saat baru menolak dari tanah.
+  const hentak = (sejak: number) => (!k.jatuh && sejak > 0 && sejak < 0.24 ? Math.sin(Math.PI * (sejak / 0.24) ** 0.7) : 0);
+  const tolak = !k.jatuh && k.pecahan !== null ? Math.max(1 - k.pecahan / 0.22, 0) : 0;
+  const jongkok = Math.max(hentak(k.sejakMendarat), tolak);
+  model.atur({ angkat, gepeng, jongkok, angguk: hentak(k.sejakMendarat - 0.06), rebah, waktu });
   return angkat;
 }

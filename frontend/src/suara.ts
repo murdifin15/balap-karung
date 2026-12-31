@@ -8,6 +8,12 @@ export interface Suara {
   /** Gedebuk `dalam` detik lagi. Mengembalikan fungsi untuk membatalkannya. */
   gedebuk(berat: boolean, dalam?: number): () => void;
   sorak(): void;
+  /** Satu kayuhan pedal. */
+  kayuh(): void;
+  bel(): void;
+  cipratan(): void;
+  /** Bunyi gigitan kerupuk. */
+  kriuk(besar: boolean): void;
 }
 
 export function buatSuara(): Suara {
@@ -33,6 +39,19 @@ export function buatSuara(): Suara {
     o.start(mulai);
     o.stop(mulai + panjang + 0.02);
     return o;
+  };
+
+  /** Potongan desis yang disaring: dasar bunyi air dan kerupuk. */
+  const desisan = (jenis: BiquadFilterType, dari: number, ke: number, mulai: number, keras: number, panjang: number) => {
+    const sumber = ctx!.createBufferSource();
+    sumber.buffer = desis;
+    const saring = ctx!.createBiquadFilter();
+    saring.type = jenis;
+    saring.frequency.setValueAtTime(dari, mulai);
+    saring.frequency.exponentialRampToValueAtTime(ke, mulai + panjang);
+    sumber.connect(saring).connect(selubung(mulai, keras, panjang));
+    sumber.start(mulai, Math.random() * 0.5);
+    sumber.stop(mulai + panjang + 0.02);
   };
 
   return {
@@ -70,6 +89,27 @@ export function buatSuara(): Suara {
       return () => {
         o.disconnect();
       };
+    },
+    kayuh() {
+      if (ctx) nada("triangle", 190, 140, ctx.currentTime, 0.16, 0.06);
+    },
+    bel() {
+      if (!ctx) return;
+      for (const nanti of [0, 0.16]) {
+        nada("sine", 1980, 1960, ctx.currentTime + nanti, 0.3, 0.3);
+        nada("sine", 2630, 2600, ctx.currentTime + nanti, 0.18, 0.2);
+      }
+    },
+    cipratan() {
+      if (!ctx || !desis) return;
+      desisan("bandpass", 1800, 350, ctx.currentTime, 0.9, 0.4);
+    },
+    kriuk(besar) {
+      if (!ctx || !desis) return;
+      // Beberapa letupan pendek yang tidak sama jaraknya, seperti remah patah.
+      for (const [i, nanti] of [0, 0.028, 0.049, 0.085].slice(0, besar ? 4 : 2).entries()) {
+        desisan("highpass", 2600 + i * 500, 2200, ctx.currentTime + nanti, 0.8, 0.035);
+      }
     },
     sorak() {
       if (!ctx || !desis) return;

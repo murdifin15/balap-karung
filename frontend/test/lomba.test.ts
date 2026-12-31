@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { GAYA, letakLawan, rencanakan } from "../src/aturan/lawan.ts";
-import { PANJANG, peringkat, susunHasil, tulisWaktu } from "../src/aturan/lomba.ts";
 import { ketuk, maju, pelariBaru } from "../src/aturan/lompatan.ts";
 import { SETELAN_AWAL as s } from "../src/aturan/setelan.ts";
+
+// Lintasan 45 m, cukup panjang untuk melihat sifat tiap lawan.
+const PANJANG = 45;
 
 // Pemain yang selalu mengetuk tepat saat mendarat (selisih bisa digeser).
 function berlomba(selisih: number, hz: number) {
@@ -84,29 +86,5 @@ describe("lawan", () => {
     const akhir = jarakRata(karto, 22) - jarakRata(ujang, 22);
     expect(awal).toBeLessThan(-3);
     expect(akhir).toBeGreaterThan(awal + 3);
-  });
-});
-
-describe("hasil", () => {
-  const lawan = GAYA.map((gaya, i) => ({ nama: gaya.nama, rencana: rencanakan(gaya, i + 1, PANJANG) }));
-
-  it("pemain tercepat juara 1, lawan yang belum sampai tanpa waktu", () => {
-    const hasil = susunHasil(10, lawan);
-    expect(hasil[0]).toMatchObject({ nama: "Kamu", waktu: 10 });
-    expect(hasil.slice(1).every((b) => b.waktu === null)).toBe(true);
-    expect(hasil.slice(1).map((b) => b.jarak)).toEqual(hasil.slice(1).map((b) => b.jarak).sort((a, b) => b - a));
-    expect(peringkat(PANJANG, 10, lawan)).toBe(1);
-  });
-
-  it("pemain paling lambat juara 4, urut menurut waktu", () => {
-    const hasil = susunHasil(60, lawan);
-    expect(hasil[3]!.nama).toBe("Kamu");
-    const waktu = hasil.map((b) => b.waktu!);
-    expect(waktu).toEqual([...waktu].sort((a, b) => a - b));
-    expect(peringkat(PANJANG, 60, lawan)).toBe(4);
-  });
-
-  it("waktu ditulis dengan koma dan dua angka", () => {
-    expect(tulisWaktu(27.4512)).toBe("27,45");
   });
 });

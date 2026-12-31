@@ -19,7 +19,7 @@ const HASIL_BUILD = path.join(FRONTEND, "dist");
 const KATALOG = path.join(FRONTEND, "katalog"); // game.json dan sampul.webp
 // Folder game ini harus berada di dalam Karyaria, di Game/<nama game>/frontend.
 const GAMES = path.join(FRONTEND, "..", "..", "..", "backend", "games");
-const TUJUAN = path.join(GAMES, "balap-karung");
+const TUJUAN = path.join(GAMES, "estafet-17an");
 
 await stat(path.join(HASIL_BUILD, "index.html")).catch(() => {
   console.error("Hasil build belum ada. Jalankan npm run build lebih dulu.");
