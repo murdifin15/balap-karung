@@ -1,0 +1,627 @@
+:root {
+  --langit: #9ed4ee;
+  --rumput: #4c9a45;
+  --goni: #cfa96b;
+  --merah: #d92d2a;
+  --kapur: #fbfbf6;
+  --tinta: #1c3566;
+  --stensil: "Big Shoulders Stencil Variable", sans-serif;
+  --huruf: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--tinta);
+  color: var(--tinta);
+  font-family: var(--huruf);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#arena {
+  --u: 1px;
+  --teks: max(14px, calc(var(--u) * 24));
+  position: relative;
+  flex: none;
+  width: min(100vw, 100dvh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  /* clip, bukan hidden: isi yang melebihi tepi tidak boleh bisa digulir oleh fokus tombol. */
+  overflow: clip;
+  font-size: var(--teks);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+#dunia {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.atas,
+.bawah {
+  position: absolute;
+  inset-inline: calc(var(--u) * 16);
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--u) * 12);
+  pointer-events: none;
+}
+
+.atas {
+  top: min(calc(var(--u) * 14), 10px);
+  align-items: flex-start;
+  z-index: 2;
+}
+
+.bawah {
+  bottom: calc(var(--u) * 12);
+  align-items: flex-end;
+}
+
+.papan-kiri {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--u) * 6);
+}
+
+#urutan {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  background: var(--tinta);
+  color: var(--kapur);
+  font-size: max(18px, calc(var(--u) * 34));
+}
+
+#kemajuan {
+  position: relative;
+  flex: 1;
+  align-self: center;
+  height: max(8px, calc(var(--u) * 10));
+  margin: 0 calc(var(--u) * 26) 0 calc(var(--u) * 14);
+  background: var(--kapur);
+  border: 2px solid var(--tinta);
+}
+
+#kemajuan::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  width: 8px;
+  height: max(22px, calc(var(--u) * 34));
+  translate: 0 -50%;
+  background: repeating-conic-gradient(var(--tinta) 0 25%, var(--kapur) 0 50%) 0 0 / 8px 8px;
+}
+
+#kemajuan b {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1.3em;
+  height: 1.3em;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+  background: var(--goni);
+  font-size: max(11px, calc(var(--u) * 18));
+  line-height: 1;
+}
+
+/* Lawan digeser sedikit ke atas dan bawah, supaya tidak saling menutupi. */
+#kemajuan b:nth-of-type(2) {
+  translate: -50% -88%;
+}
+
+#kemajuan b:nth-of-type(3) {
+  translate: -50% -12%;
+}
+
+#kemajuan b.kamu {
+  z-index: 1;
+  width: 1.6em;
+  height: 1.6em;
+  background: var(--merah);
+  color: var(--kapur);
+  font-size: max(13px, calc(var(--u) * 22));
+}
+
+.papan-kecil {
+  min-width: 3.6em;
+  padding: 0 0.35em;
+  background: var(--kapur);
+  border: max(2px, calc(var(--u) * 3)) solid var(--tinta);
+  font-family: var(--stensil);
+  font-weight: 800;
+  font-size: max(22px, calc(var(--u) * 44));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tombol-atas {
+  display: flex;
+  min-width: max(98px, calc(var(--u) * 122));
+  justify-content: flex-end;
+  gap: calc(var(--u) * 10);
+  pointer-events: auto;
+}
+
+button {
+  min-width: 44px;
+  min-height: max(40px, calc(var(--u) * 52));
+  padding: 0 0.7em;
+  border: max(2px, calc(var(--u) * 3)) solid var(--tinta);
+  border-radius: 4px;
+  background: var(--kapur);
+  color: var(--tinta);
+  font: 700 var(--teks) var(--huruf);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--merah);
+  outline-offset: 2px;
+}
+
+#kata {
+  position: absolute;
+  top: 19%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 0.4em;
+  font-family: var(--stensil);
+  font-weight: 900;
+  font-size: max(28px, calc(var(--u) * 56));
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+#kata.muncul {
+  visibility: visible;
+  background: var(--kapur);
+  border: max(2px, calc(var(--u) * 4)) solid var(--tinta);
+  animation: cap 0.18s ease-out;
+}
+
+#kata.kecepetan,
+#kata.telat {
+  background: var(--merah);
+  color: var(--kapur);
+}
+
+#kata.pas {
+  background: var(--tinta);
+  color: var(--kapur);
+  border-color: var(--kapur);
+}
+
+@keyframes cap {
+  from {
+    scale: 1.35;
+  }
+}
+
+#petunjuk {
+  position: absolute;
+  top: 32%;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 92%;
+  padding: 0.3em 0.8em;
+  background: var(--tinta);
+  color: var(--kapur);
+  text-align: center;
+  pointer-events: none;
+}
+
+.uji {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 34%;
+  padding: 0.2em 0.5em;
+  background: rgb(28 53 102 / 0.88);
+  color: var(--kapur);
+  font-size: max(12px, calc(var(--u) * 18));
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+#irama {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.25em 0.6em;
+  background: var(--tinta);
+  color: var(--kapur);
+}
+
+#irama i {
+  width: 0.75em;
+  height: 1.2em;
+  border: 2px solid var(--kapur);
+}
+
+#irama i.isi {
+  background: var(--goni);
+  border-color: var(--goni);
+}
+
+#setel {
+  position: absolute;
+  top: calc(var(--u) * 78);
+  right: calc(var(--u) * 16);
+  max-height: calc(100% - var(--u) * 90);
+  overflow-y: auto;
+  padding: calc(var(--u) * 10);
+  background: var(--tinta);
+  color: var(--kapur);
+  border: max(2px, calc(var(--u) * 4)) solid var(--goni);
+  touch-action: pan-y;
+  font-size: max(13px, calc(var(--u) * 22));
+}
+
+#setel ul {
+  list-style: none;
+}
+
+#setel li {
+  display: grid;
+  grid-template-columns: 9.5em auto 4.6em auto;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 0.3em;
+}
+
+#setel output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#setel button {
+  min-height: max(34px, calc(var(--u) * 44));
+  font-size: inherit;
+}
+
+.kaki-setel {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+#aba {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--stensil);
+  font-weight: 900;
+  font-size: max(64px, calc(var(--u) * 160));
+  line-height: 1;
+  color: var(--kapur);
+  -webkit-text-stroke: max(6px, calc(var(--u) * 12)) var(--tinta);
+  paint-order: stroke fill;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#awal,
+#jeda,
+#hasil {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Spanduk kain yang direntangkan di dua tiang bambu. */
+#awal {
+  top: 4%;
+  width: max-content;
+  max-width: 88%;
+  gap: calc(var(--u) * 10);
+}
+
+.spanduk {
+  position: relative;
+  padding: calc(var(--u) * 2) calc(var(--u) * 48) calc(var(--u) * 6);
+  background: var(--kapur);
+  border-block: max(5px, calc(var(--u) * 10)) solid var(--merah);
+}
+
+.spanduk h1 {
+  font-size: max(30px, calc(var(--u) * 68));
+}
+
+.spanduk::before,
+.spanduk::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--u) * -34);
+  bottom: calc(var(--u) * -100);
+  width: max(9px, calc(var(--u) * 18));
+  border: 2px solid var(--tinta);
+  border-radius: 99px;
+  /* Ruas bambu */
+  background: repeating-linear-gradient(var(--goni) 0 calc(var(--u) * 44), #8f7044 0 calc(var(--u) * 50));
+}
+
+.spanduk::before {
+  right: calc(100% - var(--u) * 6);
+}
+
+.spanduk::after {
+  left: calc(100% - var(--u) * 6);
+}
+
+/* Papan tulis berbingkai kayu di tepi lapangan. */
+.papan-tulis {
+  background: var(--tinta);
+  color: var(--kapur);
+  border: max(5px, calc(var(--u) * 12)) solid var(--goni);
+  border-bottom-width: max(9px, calc(var(--u) * 22));
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px #8f7044, 0 0 0 2px var(--tinta);
+}
+
+#jeda {
+  top: 50%;
+  translate: -50% -50%;
+  min-width: max(220px, calc(var(--u) * 340));
+  gap: calc(var(--u) * 12);
+  padding: calc(var(--u) * 16) calc(var(--u) * 36) calc(var(--u) * 20);
+}
+
+h1,
+h2 {
+  font-family: var(--stensil);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+h1 {
+  font-size: max(30px, calc(var(--u) * 80));
+}
+
+h2 {
+  font-size: max(24px, calc(var(--u) * 52));
+}
+
+#mulai,
+#lanjut,
+#lagi,
+#jeda #ulang {
+  min-width: 8em;
+  border-color: var(--kapur);
+}
+
+#mulai,
+#lanjut,
+#lagi {
+  background: var(--merah);
+  color: var(--kapur);
+}
+
+/* Di menu hanya tombol suara yang perlu. */
+.menu .papan-kiri,
+.menu #kemajuan,
+.menu .bawah {
+  visibility: hidden;
+}
+
+button.ikon {
+  display: grid;
+  place-items: center;
+  width: max(44px, calc(var(--u) * 56));
+  padding: 0;
+}
+
+button.ikon svg {
+  width: 62%;
+  fill: var(--tinta);
+}
+
+button.ikon .gelombang,
+button.ikon .bisu {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+#tombol-suara[aria-pressed="true"] .bisu,
+#tombol-suara[aria-pressed="false"] .gelombang {
+  display: none;
+}
+
+/* Karyaria menaruh tombol keluar layar penuh di tepi kanan, 64 sampai 108px dari atas.
+   Tombol sudut tidak boleh lebih rendah dari itu, di layar sebesar apa pun. */
+.tombol-atas button {
+  height: clamp(44px, calc(var(--u) * 56), 50px);
+  min-height: 0;
+}
+
+.tombol-atas button.ikon {
+  width: clamp(44px, calc(var(--u) * 56), 50px);
+}
+
+/* Sesudah finis, spanduk FINIS dibiarkan terlihat: tulisan dan penunjuk lomba disembunyikan. */
+.usai #kata,
+.usai #kemajuan,
+.usai .bawah {
+  visibility: hidden;
+}
+
+/* Sasaran sentuh tetap cukup besar di HP kecil. */
+.papan-tulis button {
+  min-height: 44px;
+}
+
+/* Saat dijeda, tulisan lain tidak mengintip dari balik papan. */
+.dijeda #petunjuk,
+.dijeda #kata {
+  visibility: hidden;
+}
+
+/* Garis angin di tepi layar saat irama tinggi. */
+#angin {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  -webkit-mask: radial-gradient(ellipse at 50% 50%, transparent 52%, black 82%);
+  mask: radial-gradient(ellipse at 50% 50%, transparent 52%, black 82%);
+}
+
+#angin::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: repeating-conic-gradient(
+    at 50% 46%,
+    transparent 0 5deg,
+    rgb(251 251 246 / 0.75) 5deg 5.35deg,
+    transparent 5.35deg 11deg,
+    rgb(251 251 246 / 0.5) 11deg 11.2deg,
+    transparent 11.2deg 17deg
+  );
+  animation: angin 0.24s steps(3) infinite;
+}
+
+@keyframes angin {
+  to {
+    rotate: 17deg;
+  }
+}
+
+#hasil button:disabled {
+  opacity: 0.5;
+}
+
+#hasil {
+  top: 50%;
+  translate: -50% -50%;
+  width: min(92%, max(280px, calc(var(--u) * 460)));
+  max-height: 96%;
+  overflow-y: auto;
+  gap: calc(var(--u) * 8);
+  padding: calc(var(--u) * 14) calc(var(--u) * 24);
+}
+
+#rekor {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#daftar-juara {
+  width: 100%;
+  list-style: none;
+  counter-reset: juara;
+  font-variant-numeric: tabular-nums;
+}
+
+#daftar-juara li {
+  counter-increment: juara;
+  display: flex;
+  gap: 0.6em;
+  padding: 0.1em 0.5em;
+  border-bottom: 1px dashed rgb(251 251 246 / 0.35);
+}
+
+#daftar-juara li::before {
+  content: counter(juara);
+}
+
+#daftar-juara li span:last-child {
+  margin-left: auto;
+}
+
+#daftar-juara li.kamu {
+  background: var(--kapur);
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+/* Arena sangat pendek (HP tegak tanpa layar penuh): papan hasil dipadatkan supaya muat. */
+@media (max-height: 260px), (max-width: 460px) {
+  .usai .atas {
+    visibility: hidden;
+  }
+
+  #hasil {
+    max-height: 100%;
+    gap: 1px;
+    padding: 2px 12px 4px;
+    border-width: 3px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  #hasil h2 {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  #daftar-juara li {
+    padding-block: 0;
+  }
+
+  #hasil #lagi {
+    min-height: 34px;
+    font-size: 13px;
+  }
+}
+
+.putar {
+  display: none;
+  padding: 16px;
+  color: var(--kapur);
+  text-align: center;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .putar {
+    display: block;
+  }
+}
+
+/* Gerak dikurangi: kelasnya dipasang oleh main.ts. */
+.diam #kata.muncul {
+  animation: none;
+}
+
+.diam #angin {
+  display: none;
+}

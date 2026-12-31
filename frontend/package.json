@@ -1,0 +1,29 @@
+{
+  "name": "balap-karung",
+  "private": true,
+  "license": "MIT",
+  "description": "Game balap karung 3D untuk Karyaria",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "cek": "tsc",
+    "test": "vitest run",
+    "build": "tsc && vite build",
+    "pasang": "npm run build && node alat/pasang.ts",
+    "coba-hp": "npm run build && vite preview --host --port 5600 --strictPort"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.1",
+    "@fontsource-variable/big-shoulders-stencil": "^6.0.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
