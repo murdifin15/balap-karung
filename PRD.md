@@ -1,6 +1,6 @@
 # PRD: Balap Karung
 
-Status: disetujui 31 Desember 2026, sedang dibangun. Sebelum disetujui, diubah 31 Desember 2026 atas permintaan pengguna: gambar datar tampak samping diganti 3D tampak belakang.
+Status: disetujui 31 Desember 2026, dirilis hari itu juga. Sebelum disetujui, diubah 31 Desember 2026 atas permintaan pengguna: gambar datar tampak samping diganti 3D tampak belakang.
 
 ## 1. Ringkasan
 

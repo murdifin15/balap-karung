@@ -1,8 +1,6 @@
 # Tasks: Balap Karung
 
-**Sekarang: bahan rilis sudah siap (README, lisensi, sampul tanpa judul). Tahap 8 menunggu izinmu; belum ada yang di-commit.** Alamat coba berisi versi tahap 5. PRD, StyleGuide, dan Tasks disetujui 31 Desember 2026.
-
-Alamat coba (tidak masuk katalog): https://karyaria-eight.vercel.app/coba/balap-karung/index.html. Isinya salinan hasil build di `Karyaria/frontend/public/coba/balap-karung/`, jadi perlu disalin dan di-push ulang tiap ada perubahan (dengan izinmu).
+**Sekarang: sudah dirilis 31 Desember 2026** di https://karyaria-eight.vercel.app/main/balap-karung. Yang belum terbukti ada di tahap 7.
 
 Tugas dicentang hanya bila sudah terbukti. Tiap tahap ditutup dengan penjelasan singkat apa yang dibuat dan kenapa.
 
@@ -52,7 +50,7 @@ Tugas dicentang hanya bila sudah terbukti. Tiap tahap ditutup dengan penjelasan 
 - [ ] Kamu merasa ketukannya adil
 
 ## Tahap 8. Rilis (masing-masing menunggu izinmu)
-- [ ] Buat repo `balap-karung` di GitHub, lengkap dengan README dan lisensi
-- [ ] Pasang versi rilis ke Karyaria (isi `tanggalRilis` di `frontend/katalog/game.json`, ubah `SUDAH_RILIS` di `frontend/alat/pasang.ts` jadi `true`)
-- [ ] Hapus alamat coba `frontend/public/coba/balap-karung/` di Karyaria
-- [ ] Commit dan push Karyaria, lalu mainkan di https://karyaria-eight.vercel.app
+- [x] Buat repo `balap-karung` di GitHub, lengkap dengan README dan lisensi
+- [x] Pasang versi rilis ke Karyaria (isi `tanggalRilis` di `frontend/katalog/game.json`, ubah `SUDAH_RILIS` di `frontend/alat/pasang.ts` jadi `true`)
+- [x] Hapus alamat coba `frontend/public/coba/balap-karung/` di Karyaria
+- [x] Commit dan push Karyaria, lalu mainkan di https://karyaria-eight.vercel.app
