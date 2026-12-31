@@ -99,6 +99,8 @@ Model 3D yang dibuat lewat kode: badan, kepala, ikat kepala, dan karung, berbent
 
 Pemain dikenali dari nomor 1, ikat kepala merah putih, dan tulisan "Kamu". Warna bukan satu-satunya pembeda.
 
+**Permukaan (PBR).** Ditambahkan sesudah rilis atas permintaan pengguna. Tanah, rumput, karung goni, dan bambu punya peta warna, tonjolan, dan kekasaran, semuanya dibuat lewat kode. Warnanya tetap dari palet; teksturnya hanya memberi terang gelap. Bambu sedikit mengilap, lainnya kusam. Tonjolan goni sengaja lemah supaya stensil tetap terbaca. Penonton, rumah, dan pohon tetap polos supaya pelari menonjol. Saat grafis dihemat (tingkat 2), permukaannya kembali ke bahan sederhana.
+
 ## 6. Gerak dan bunyi
 
 - Kamera ikut naik turun sedikit mengikuti lompatan.

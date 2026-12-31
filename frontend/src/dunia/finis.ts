@@ -14,6 +14,7 @@ import {
   type Scene,
   SRGBColorSpace,
 } from "three";
+import { bahanPbr, bambu, berulang } from "./bahan.ts";
 import { LEBAR_JALUR, WARNA } from "./warna.ts";
 
 function gambar(lebar: number, tinggi: number, isi: (c: CanvasRenderingContext2D) => void): CanvasTexture {
@@ -50,9 +51,9 @@ export function buatFinis(adegan: Scene, panjang: number): (sejakPutus: number |
   kotak.repeat.set(12, 1);
   rebah(new Mesh(new PlaneGeometry(lebar, 0.4), new MeshLambertMaterial({ map: kotak })), -panjang);
 
-  const bambu = new MeshLambertMaterial({ color: WARNA.goni });
+  const bahanTiang = bahanPbr({ color: WARNA.goni, ...berulang(bambu(), 1, 7) });
   for (const sisi of [-1, 1]) {
-    const tiang = new Mesh(new CylinderGeometry(0.08, 0.1, 3.7, 10), bambu);
+    const tiang = new Mesh(new CylinderGeometry(0.08, 0.1, 3.7, 10), bahanTiang);
     tiang.position.set(sisi * (lebar / 2 + 0.2), 1.85, -panjang);
     tiang.castShadow = true;
     adegan.add(tiang);

@@ -34,6 +34,8 @@ Tugas dicentang hanya bila sudah terbukti. Tiap tahap ditutup dengan penjelasan 
 - [x] Menu, hitung mundur, jeda, dan hasil
 - [x] Bunyi dan tombol suara
 - [x] Mode gerak dikurangi
+- [x] Rumput dan kerikil di sekitar lintasan (procedural instancing, ditambahkan sesudah rilis)
+- [x] Tekstur PBR buatan kode pada tanah, rumput, karung, dan bambu (sesudah rilis)
 - [x] Ambil tangkapan layar laptop dan HP, lalu kritik hasilnya
 
 ## Tahap 6. Sambungkan ke Karyaria

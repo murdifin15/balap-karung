@@ -9,6 +9,7 @@ import {
   Scene,
   WebGLRenderer,
 } from "three";
+import { hematkanBahan } from "./bahan.ts";
 import { JALUR_PEMAIN, jalurX, TURUNAN, WARNA } from "./warna.ts";
 
 export interface Panggung {
@@ -16,7 +17,7 @@ export interface Panggung {
   ikuti(jarak: number, angkat: number, selang: number, irama: number, sejakJatuh: number, usai: boolean): void;
   lompatKe(jarak: number): void;
   gambar(): void;
-  /** 0 penuh, 1 ketajaman dikurangi, 2 tanpa bayangan. */
+  /** 0 penuh, 1 ketajaman dikurangi, 2 tanpa bayangan dan tanpa PBR. */
   mutu(tingkat: number): void;
   /** Angka kerja kartu grafis pada gambar terakhir, untuk pemeriksaan. */
   beban(): { panggilan: number; segitiga: number };
@@ -86,6 +87,7 @@ export function buatPanggung(kanvas: HTMLCanvasElement, gerakDikurangi: () => bo
     mutu(tingkat) {
       penggambar.setPixelRatio(tingkat >= 1 ? 1 : Math.min(window.devicePixelRatio, 1.5));
       matahari.castShadow = tingkat < 2;
+      hematkanBahan(adegan, tingkat >= 2);
       ukur();
     },
   };

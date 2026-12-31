@@ -17,6 +17,7 @@ import {
   Vector2,
   Vector3,
 } from "three";
+import { anyaman, bahanPbr, berulang } from "./bahan.ts";
 import { TURUNAN, WARNA } from "./warna.ts";
 
 export interface Pelari3D {
@@ -110,10 +111,13 @@ export function buatPelari(rupa: Rupa): Pelari3D {
   const bentuk = [
     [0, 0.0], [0.17, 0.0], [0.25, 0.05], [0.285, 0.18], [0.27, 0.34], [0.245, 0.5], [0.255, 0.64], [0.29, 0.72],
   ].map(([r, y]) => new Vector2(r, y));
+  // Cetakan stensil tetap satu per karung; tonjolan anyamannya diulang mengelilinginya.
+  const tenun = berulang(anyaman(), 10, 5);
   // Mulai dari sisi depan, supaya tengah gambar jatuh di sisi belakang karung.
   const karung = new Mesh(
     new LatheGeometry(bentuk, 40, Math.PI),
-    new MeshLambertMaterial({ map: teksturGoni(rupa.nomor, rupa.cap), side: DoubleSide }),
+    // Tonjolannya lemah saja, supaya nomor dan cap stensil tetap terbaca.
+    bahanPbr({ map: teksturGoni(rupa.nomor, rupa.cap), normalMap: tenun.normalMap, normalScale: new Vector2(0.3, 0.3), roughness: 0.95, side: DoubleSide }),
   );
 
   const torso = new Mesh(new CapsuleGeometry(0.17, 0.26, 6, 16), baju);

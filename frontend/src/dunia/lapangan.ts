@@ -20,6 +20,9 @@ import {
   type Scene,
 } from "three";
 import { acakDari } from "../aturan/acak.ts";
+import { bahanPbr, bambu, berulang, rumput, tanah, type Peta } from "./bahan.ts";
+import { buatTanaman } from "./tanaman.ts";
+import { ulang } from "./ulang.ts";
 import { LEBAR_JALUR, TURUNAN, WARNA } from "./warna.ts";
 
 export interface Lapangan {
@@ -29,14 +32,12 @@ export interface Lapangan {
 }
 
 const PANJANG = 140;
-const BELAKANG = 6;
+/** Tanah digeser per 4 meter: kelipatan ubin tanah (2 m), rumput (4 m), dan ruas bambu (0,5 m). */
+const UBIN = 4;
+const RUAS = 0.5;
 
-/** Benda yang berulang tiap `putaran` meter; yang tertinggal di belakang muncul lagi di depan. */
-const ulang = (dasar: number, putaran: number, jarak: number) =>
-  -(dasar + putaran * Math.ceil((jarak - BELAKANG - dasar) / putaran));
-
-function bidang(lebar: number, panjang: number, warna: string, y: number): Mesh {
-  const m = new Mesh(new PlaneGeometry(lebar, panjang), new MeshLambertMaterial({ color: warna }));
+function bidang(lebar: number, panjang: number, bahan: Material, y: number): Mesh {
+  const m = new Mesh(new PlaneGeometry(lebar, panjang), bahan);
   m.rotation.x = -Math.PI / 2;
   m.position.y = y;
   m.receiveShadow = true;
@@ -74,32 +75,41 @@ export function buatLapangan(adegan: Scene): Lapangan {
   };
   const polos = (warna: string) => new MeshLambertMaterial({ color: warna });
   const duaSisi = () => new MeshLambertMaterial({ side: DoubleSide });
+  const lantai = (asal: Peta, lebar: number, ubin: number, warna: string) =>
+    bahanPbr({ color: warna, ...berulang(asal, lebar / ubin, PANJANG / ubin) });
+  const bambuSepanjang = (panjang: number, warna: string = WARNA.goni) =>
+    bahanPbr({ color: warna, ...berulang(bambu(), 1, panjang / RUAS) });
+  const kapur = polos(WARNA.kapur);
 
   // Tanah, jalur, garis kapur, dan palang pagar ikut bergeser bersama pelari.
   const alas = new Group();
-  alas.add(bidang(90, PANJANG, WARNA.rumput, 0), bidang(LEBAR_JALUR * 4, PANJANG, TURUNAN.tanah, 0.002));
+  alas.add(
+    bidang(90, PANJANG, lantai(rumput(), 90, 4, WARNA.rumput), 0),
+    bidang(LEBAR_JALUR * 4, PANJANG, lantai(tanah(), LEBAR_JALUR * 4, 2, TURUNAN.tanah), 0.002),
+  );
   for (let i = 0; i <= 4; i++) {
-    const garis = bidang(0.06, PANJANG, WARNA.kapur, 0.004);
+    const garis = bidang(0.06, PANJANG, kapur, 0.004);
     garis.position.x = (i - 2) * LEBAR_JALUR;
     alas.add(garis);
   }
   const TEPI = LEBAR_JALUR * 2 + 0.55;
   for (const sisi of [-1, 1]) {
-    const palang = new Mesh(new BoxGeometry(0.05, 0.05, PANJANG), polos(WARNA.goni));
+    const palang = new Mesh(new CylinderGeometry(0.03, 0.03, PANJANG, 8, 1, true), bambuSepanjang(PANJANG));
+    palang.rotation.x = Math.PI / 2;
     palang.position.set(sisi * TEPI, 0.52, 0);
     alas.add(palang);
   }
   adegan.add(alas);
 
   // Garis kapur melintang tiap 5 meter.
-  const lintang = Array.from({ length: 12 }, () => bidang(LEBAR_JALUR * 4, 0.08, WARNA.kapur, 0.005));
+  const lintang = Array.from({ length: 12 }, () => bidang(LEBAR_JALUR * 4, 0.08, kapur, 0.005));
   adegan.add(...lintang);
 
-  const tonggak = banyak(new CylinderGeometry(0.04, 0.05, 0.62, 6), polos(TURUNAN.goniGelap), 60);
+  const tonggak = banyak(new CylinderGeometry(0.04, 0.05, 0.62, 8), bambuSepanjang(0.62, TURUNAN.goniGelap), 60);
 
   // Umbul-umbul: tiang bambu tinggi dengan kain panjang yang meruncing ke bawah.
   const JUMLAH_UMBUL = 24;
-  const tiang = banyak(new CylinderGeometry(0.035, 0.055, 3.4, 6), polos(WARNA.goni), JUMLAH_UMBUL);
+  const tiang = banyak(new CylinderGeometry(0.035, 0.055, 3.4, 8), bambuSepanjang(3.4), JUMLAH_UMBUL);
   const umbul = banyak(
     kain([0, 0, 0.62, -0.12, 0.5, -0.8, 0, 0, 0.5, -0.8, 0, -0.8, 0, -0.8, 0.5, -0.8, 0.28, -1.6, 0, -0.8, 0.28, -1.6, 0, -1.6, 0, -1.6, 0.28, -1.6, 0.04, -2.2]),
     duaSisi(),
@@ -114,7 +124,7 @@ export function buatLapangan(adegan: Scene): Lapangan {
     i % 2 ? WARNA.kapur : WARNA.merah,
   );
   const tali = banyak(new BoxGeometry(0.46, 0.018, 0.018), polos(WARNA.tinta), UNTAIAN * PER_UNTAI);
-  const tiangUntai = banyak(new CylinderGeometry(0.05, 0.07, 3.9, 6), polos(WARNA.goni), UNTAIAN * 2);
+  const tiangUntai = banyak(new CylinderGeometry(0.05, 0.07, 3.9, 8), bambuSepanjang(3.9), UNTAIAN * 2);
 
   // Penonton di kedua sisi.
   const BAJU = [WARNA.merah, WARNA.kapur, WARNA.tinta, WARNA.goni, WARNA.merah, WARNA.kapur, TURUNAN.goniGelap];
@@ -150,10 +160,13 @@ export function buatLapangan(adegan: Scene): Lapangan {
     i % 3 ? TURUNAN.rumputGelap : "#316D2C",
   );
 
+  const tanaman = buatTanaman(adegan);
   let tingkat = 0;
 
   const geser = (jarak: number, waktu: number, meriah: boolean, diam: boolean) => {
-    alas.position.z = -jarak;
+    // Alasnya melompat per ubin, sehingga teksturnya diam di tanah dan terlihat terlewati.
+    alas.position.z = -Math.floor(jarak / UBIN) * UBIN;
+    tanaman.geser(jarak);
     lintang.forEach((m, i) => (m.position.z = ulang(i * 5, 60, jarak)));
     for (let i = 0; i < tonggak.count; i++) taruh(tonggak, i, (i % 2 ? 1 : -1) * TEPI, 0.31, ulang(Math.floor(i / 2) * 2, 60, jarak));
 
@@ -215,5 +228,11 @@ export function buatLapangan(adegan: Scene): Lapangan {
     }
   };
 
-  return { geser, mutu: (n) => (tingkat = n) };
+  return {
+    geser,
+    mutu(n) {
+      tingkat = n;
+      tanaman.mutu(n);
+    },
+  };
 }
