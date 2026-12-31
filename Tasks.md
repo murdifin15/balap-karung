@@ -95,5 +95,5 @@ Selama tahap 9 sampai 13, `npm run pasang` tidak dijalankan, supaya versi yang t
 - [x] `game.json` dan sampul baru
 - [x] Pasang sebagai `estafet-17an`, keluarkan `balap-karung` dari katalog
 - [x] Perbarui README
-- [ ] Commit, push, dan mainkan di situs tayang
+- [x] Commit, push, dan mainkan di situs tayang
 
