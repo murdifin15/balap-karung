@@ -44,7 +44,11 @@ export function buatPanggung(kanvas: HTMLCanvasElement, gerakDikurangi: () => bo
   matahari.shadow.camera.right = matahari.shadow.camera.top = 7;
   adegan.add(matahari, matahari.target);
 
-  const ukur = () => penggambar.setSize(kanvas.clientWidth, kanvas.clientHeight, false);
+  const ukur = () => {
+    penggambar.setSize(kanvas.clientWidth, kanvas.clientHeight, false);
+    kamera.aspect = kanvas.clientWidth / Math.max(kanvas.clientHeight, 1);
+    kamera.updateProjectionMatrix();
+  };
   new ResizeObserver(ukur).observe(kanvas);
   ukur();
 

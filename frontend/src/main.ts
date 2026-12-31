@@ -29,7 +29,8 @@ await Promise.all(
 
 const arena = document.querySelector<HTMLElement>("#arena")!;
 const kanvas = document.querySelector<HTMLCanvasElement>("#dunia")!;
-new ResizeObserver(() => arena.style.setProperty("--u", `${arena.clientWidth / 960}px`)).observe(arena);
+// Satuan ukuran papan: mengikuti sisi yang paling sempit dari rancangan 960 x 540.
+new ResizeObserver(() => arena.style.setProperty("--u", `${Math.min(arena.clientWidth / 960, arena.clientHeight / 540)}px`)).observe(arena);
 
 const parameter = new URLSearchParams(location.search);
 // Gerak dikurangi bila perangkat memintanya, atau lewat alamat berakhiran ?diam.

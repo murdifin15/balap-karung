@@ -41,8 +41,9 @@ body {
   --teks: max(14px, calc(var(--u) * 24));
   position: relative;
   flex: none;
-  width: min(100vw, 100dvh * 16 / 9);
-  aspect-ratio: 16 / 9;
+  /* Mengisi seluruh jendela: layar HP lebih panjang daripada 16:9. */
+  width: 100vw;
+  height: 100dvh;
   /* clip, bukan hidden: isi yang melebihi tepi tidak boleh bisa digulir oleh fokus tombol. */
   overflow: clip;
   font-size: var(--teks);
@@ -609,6 +610,23 @@ button.ikon .bisu {
   padding: 16px;
   color: var(--kapur);
   text-align: center;
+}
+
+/* Dibuka sendiri dengan HP tegak: arena tetap 16:9, di bawahnya ajakan memutar HP. */
+@media (orientation: portrait) {
+  #arena {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Di layar sentuh, papan di tepi kiri dan kanan dijauhkan dari kamera dan sudut HP. */
+@media (pointer: coarse) {
+  .atas,
+  .bawah {
+    left: max(calc(var(--u) * 16), env(safe-area-inset-left), 28px);
+    right: max(calc(var(--u) * 16), env(safe-area-inset-right), 28px);
+  }
 }
 
 @media (orientation: portrait) and (pointer: coarse) {
